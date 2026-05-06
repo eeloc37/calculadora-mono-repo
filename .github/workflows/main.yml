@@ -1,0 +1,27 @@
+name: OIDC auth test
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write   # imprescindible para OIDC
+  contents: read
+
+jobs:
+  verify-oidc:
+    runs-on: ubuntu-latest
+    environment: dev   # usa las variables del environment de GitHub
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Verify identity
+        run: aws sts get-caller-identity
